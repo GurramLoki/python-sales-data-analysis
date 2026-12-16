@@ -32,27 +32,21 @@ def analyze(rows, city=None):
 def report(groups):
     revenue, profit = map(sum, zip(*groups["Month"].values()))
     margin = f"{profit / revenue:.1%}" if revenue else "N/A"
-    page = f"""<!doctype html><meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Sales Lens</title><style>
-    body{{background:#eff4f7;color:#132f44;font:16px system-ui;margin:5% auto;
-    max-width:850px;padding:12px}}section,header{{padding:3%;background:white;
-    border-radius:16px;margin-bottom:16px}}header{{background:#14344a;color:white}}
-    table{{width:100%;text-align:right;border-spacing:0}}td,th{{padding:10px 3px;
-    border-bottom:1px solid #edf1f5}}th:first-child{{text-align:left}}
-    div{{background:#14a590;height:6px;border-radius:4px;margin-top:5px}}
-    </style><header>SALES LENS &nbsp; / &nbsp; INR<h1>₹{revenue:,} revenue</h1>
-    ₹{profit:,} gross profit &nbsp; · &nbsp; {margin} gross margin</header>"""
+    template = Path(__file__).with_name("dashboard.html").read_text(encoding="utf-8")
+    charts = []
     for key, values in groups.items():
-        peak = max(r for r, p in values.values()) or 1
-        labels = sorted(values) if key == "Month" else sorted(values, key=lambda x: -values[x][0])
-        page += f"<section><table><tr><th>{key}</th><th>Revenue</th><th>Gross profit</th></tr>"
-        for label in labels:
-            r, p = values[label]
-            page += (f'<tr><th>{escape(label)}<div style="width:{100*r/peak}%"></div></th>'
-                     f'<td>{r:,}</td><td>{p:,}</td></tr>')
-        page += "</table></section>"
-    return page
+        bars = []
+        for label in sorted(values):
+            sales, earnings = values[label]
+            bars.append(
+                f'<li data-sales="{sales}" data-profit="{earnings}">'
+                f'<span>{escape(label)}</span><strong></strong><div><i></i></div></li>'
+            )
+        charts.append(f'<section><h2>By {key.lower()}</h2><ul>{"".join(bars)}</ul></section>')
+    return (template.replace("@sales", f"₹{revenue:,}")
+            .replace("@profit", f"₹{profit:,}")
+            .replace("@margin", margin)
+            .replace("@charts", "".join(charts)))
 
 
 def main():

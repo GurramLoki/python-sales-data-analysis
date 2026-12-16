@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sales Lens | Sales overview</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f3f6fa;color:#152945;font:16px system-ui;margin:auto;padding:4%;max-width:1170px}
+header,article,footer,li{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{margin-bottom:24px}h1,h2,ul{margin:0;padding:0}h1{font-size:32px;letter-spacing:-1px}
+h1:before{content:"";display:inline-block;width:8px;height:24px;background:#008875;margin-right:12px;border-radius:6px}
+article{background:#142944;color:white;padding:26px 3%;border-radius:18px}
+article div{color:#c2d2e6;font-size:14px}b{display:block;color:white;font-size:clamp(22px,3vw,34px)}
+button{background:white;color:inherit;border:0;padding:12px 18px;font:600 15px system-ui;cursor:pointer;border-radius:9px}
+button[aria-pressed=true]{background:var(--color);color:white}
+main{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:16px;margin:18px 0}
+section{background:white;border-radius:16px;padding:22px;min-width:0;border:1px solid #dfe6ef}
+h2{font-size:19px;margin-bottom:24px}
+li{font-size:14px;gap:7px;margin-top:18px;overflow-wrap:anywhere}
+li div{width:100%;background:#eaf0f5;border-radius:6px;height:10px}
+i{display:block;background:var(--color);border-radius:6px;height:100%}
+footer{color:#53647c;font-size:14px}
+@media(max-width:800px){main{grid-template-columns:1fr}section{padding:16px}article{gap:18px}}
+</style>
+<header><h1>Sales Lens</h1>
+<nav aria-label="Chart measure"><button onclick="draw('sales')">Revenue</button>
+<button onclick="draw('profit')">Gross profit</button></nav></header>
+<article>
+<div>Revenue<b>₹594,000</b></div><div>Gross profit<b>₹180,500</b></div><div>Gross margin<b>30.4%</b></div>
+</article>
+<main><section><h2>By month</h2><ul><li data-sales="72600" data-profit="20660"><span>2026-01</span><strong></strong><div><i></i></div></li><li data-sales="73400" data-profit="23250"><span>2026-02</span><strong></strong><div><i></i></div></li><li data-sales="100000" data-profit="29540"><span>2026-03</span><strong></strong><div><i></i></div></li><li data-sales="78800" data-profit="26850"><span>2026-04</span><strong></strong><div><i></i></div></li><li data-sales="155000" data-profit="43260"><span>2026-05</span><strong></strong><div><i></i></div></li><li data-sales="114200" data-profit="36940"><span>2026-06</span><strong></strong><div><i></i></div></li></ul></section><section><h2>By city</h2><ul><li data-sales="223700" data-profit="64340"><span>Bengaluru</span><strong></strong><div><i></i></div></li><li data-sales="178800" data-profit="59300"><span>Chennai</span><strong></strong><div><i></i></div></li><li data-sales="191500" data-profit="56860"><span>Nellore</span><strong></strong><div><i></i></div></li></ul></section><section><h2>By product</h2><ul><li data-sales="146400" data-profit="48800"><span>Keyboard</span><strong></strong><div><i></i></div></li><li data-sales="86400" data-profit="36000"><span>Mouse</span><strong></strong><div><i></i></div></li><li data-sales="117000" data-profit="62400"><span>USB hub</span><strong></strong><div><i></i></div></li><li data-sales="244200" data-profit="33300"><span>Webcam</span><strong></strong><div><i></i></div></li></ul></section></main>
+<footer><span id="note" aria-live="polite"></span>Amounts in INR · Each chart has its own scale</footer>
+<script>
+// Switch the measure without changing the underlying totals.
+function draw(metric) {
+  const sales = metric === 'sales';
+  document.body.style.setProperty('--color', sales ? '#007e70' : '#584ac5');
+  const buttons = document.querySelectorAll('button');
+  buttons[0].setAttribute('aria-pressed', sales);
+  buttons[1].setAttribute('aria-pressed', !sales);
+  document.querySelector('#note').textContent = sales ? 'Showing revenue' : 'Showing gross profit';
+  for (const list of document.querySelectorAll('ul')) {
+    const rows = Array.from(list.children);
+    const value = row => Number(row.dataset[metric]);
+    const peak = Math.max(1, ...rows.map(row => Math.abs(value(row))));
+    // Keep months chronological. Rank cities and products by the selected measure.
+    if (list !== document.querySelector('ul')) rows.sort((a,b) => value(b) - value(a));
+    for (const row of rows) {
+      const amount = value(row);
+      row.querySelector('strong').textContent = '₹' + amount.toLocaleString('en-US');
+      const bar = row.querySelector('i');
+      bar.style.width = 100 * Math.abs(amount) / peak + '%';
+      bar.style.backgroundColor = amount < 0 ? '#c83247' : '';
+      list.append(row);
+    }
+  }
+}
+draw('sales');
+</script>
+</html>

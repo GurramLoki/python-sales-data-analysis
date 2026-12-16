@@ -20,3 +20,21 @@ class SalesTests(unittest.TestCase):
 
     def test_escape(self):
         self.assertIn("&lt;b&gt;", report(analyze([dict(ROW, product="<b>")])))
+
+    def test_loss(self):
+        groups = analyze([dict(ROW, cost="600")])
+        self.assertEqual(groups["City"]["Nellore"], [1000, -200])
+
+    def test_no_match(self):
+        with self.assertRaisesRegex(ValueError, "No matching sales"):
+            analyze([ROW], "Mumbai")
+
+    def test_sample_dashboard(self):
+        import csv
+        from pathlib import Path
+
+        folder = Path(__file__).parent
+        with (folder / "sample.csv").open() as source:
+            groups = analyze(csv.DictReader(source))
+        self.assertEqual(groups["Product"]["USB hub"], [117000, 62400])
+        self.assertEqual(report(groups), (folder / "index.html").read_text(encoding="utf-8"))
